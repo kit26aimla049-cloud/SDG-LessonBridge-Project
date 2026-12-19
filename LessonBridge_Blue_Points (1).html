@@ -1,0 +1,546 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LessonBridge Learning Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f7fc;color:#26324a}
+header{background:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;box-shadow:0 3px 12px #00000008;gap:15px}
+.logo{font-size:24px;font-weight:bold;color:#4f61dd}
+nav{display:flex;flex-wrap:wrap;gap:14px}
+nav button{background:none;border:none;color:#34415a;font-weight:bold;cursor:pointer;font-size:15px}
+nav button:hover{color:#4f61dd}
+.hero{margin:25px 5%;padding:45px;border-radius:24px;background:linear-gradient(135deg,#4f61dd,#8758d8);color:white}
+.hero h1{font-size:40px;margin:15px 0}
+.hero p{line-height:1.7;font-size:17px;max-width:700px}
+.hero .btn{background:white;color:#4f61dd}
+main{max-width:1200px;margin:auto;padding:20px 5%}
+.btn{background:#4f61dd;color:white;border:none;padding:12px 18px;border-radius:12px;font-weight:bold;cursor:pointer;margin:5px 3px}
+.btn:hover{opacity:.88}
+.btn.secondary{background:#e8edff;color:#4f61dd}
+.btn.green{background:#14966b}
+.heading{margin:25px 0 18px}
+.heading h2{margin-bottom:8px}
+.heading p{color:#69758b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:white;border-radius:18px;padding:22px;box-shadow:0 4px 18px #00000008}
+.card h3{margin:12px 0}
+.card p{line-height:1.7;color:#66748a}
+.icon{font-size:40px}
+.lesson-card{cursor:pointer;border:2px solid transparent;transition:.2s}
+.lesson-card:hover{border-color:#4f61dd;transform:translateY(-3px)}
+.hidden{display:none!important}
+.screen{min-height:70vh}
+.lesson-view{background:white;border-radius:20px;padding:25px}
+.lesson-view h2{margin:12px 0}
+.lesson-text{font-size:18px;line-height:1.9;white-space:pre-line;margin:20px 0}
+.lesson-points{margin:20px 0;padding-left:28px;list-style-type:disc}
+.lesson-points li{color:#1565c0;font-size:18px;line-height:1.9;margin:10px 0;padding-left:6px}
+.lesson-points li::marker{color:#1565c0}
+
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px;margin:20px 0}
+.stage{background:#f2f5ff;padding:18px;border-radius:16px;text-align:center}
+.stage .icon{font-size:40px}
+.stage p{font-size:14px;line-height:1.6;margin-top:10px;color:#66748a}
+.quiz-box{background:white;border-radius:20px;padding:25px}
+.option{display:block;padding:15px;border:1px solid #dce3f2;border-radius:12px;margin:12px 0;cursor:pointer}
+.option:hover{background:#f2f5ff}
+.option input{margin-right:10px}
+.progress{height:13px;background:#e6eaf4;border-radius:20px;overflow:hidden;margin:15px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#4f61dd,#8758d8);transition:.3s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px}
+.stat{background:white;padding:20px;border-radius:16px}
+.stat strong{font-size:28px;color:#4f61dd}
+.stat p{margin-top:8px;color:#69758b}
+footer{text-align:center;background:#25324d;color:white;padding:30px;margin-top:30px}
+footer p{margin-top:10px}
+@media(max-width:600px){
+.hero{padding:28px}
+.hero h1{font-size:30px}
+header{justify-content:center}
+nav{justify-content:center}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🌉 LessonBridge</div>
+<nav>
+<button onclick="home()">Home</button>
+<button onclick="lessonsPage()">Lessons</button>
+<button onclick="startQuiz()">20 Questions</button>
+<button onclick="progressPage()">My Progress</button>
+</nav>
+</header>
+
+<section class="hero" id="hero">
+<p>SDG 4 · QUALITY EDUCATION</p>
+<h1>One Lesson.<br>Many Ways. Equal Learning.</h1>
+<p>Learn through simple English, Tamil, visual notes and audio.
+Explore lessons, test your knowledge and track your learning progress.</p>
+<button class="btn" onclick="lessonsPage()">Start Learning →</button>
+<button class="btn" onclick="startQuiz()">Take 20 Question Quiz</button>
+</section>
+
+<main>
+
+<!-- HOME -->
+<section id="homeScreen" class="screen">
+<div class="heading">
+<h2>Welcome to LessonBridge 👋</h2>
+<p>Choose a lesson and learn at your own pace.</p>
+</div>
+<div class="stats">
+<div class="stat"><strong id="homeLessons">0/10</strong><p>Lessons Completed</p></div>
+<div class="stat"><strong id="homeScore">0/20</strong><p>Quiz Score</p></div>
+<div class="stat"><strong id="homePercent">0%</strong><p>Quiz Progress</p></div>
+</div>
+<div class="heading"><h2>Featured Lesson</h2></div>
+<div class="card">
+<div class="icon">🌧️</div>
+<h3>Water Cycle</h3>
+<p>Discover how water moves through evaporation, condensation, precipitation and collection.</p>
+<button class="btn" onclick="openLesson(0)">Start Lesson</button>
+</div>
+<div class="heading"><h2>Explore More Lessons</h2></div>
+<div class="grid" id="homeLessonCards"></div>
+</section>
+
+<!-- LESSONS LIST -->
+<section id="lessonListScreen" class="screen hidden">
+<div class="heading">
+<h2>📚 All 10 Lessons</h2>
+<p>Choose a lesson to open its learning page.</p>
+</div>
+<div class="grid" id="lessonCards"></div>
+</section>
+
+<!-- INDIVIDUAL LESSON PAGE -->
+<section id="lessonScreen" class="screen hidden">
+<div class="lesson-view">
+<div id="lessonHeader"></div>
+<div class="heading">
+<h3>Choose Your Learning Format</h3>
+</div>
+<div>
+<button class="btn" onclick="showMode('en')">Simple English</button>
+<button class="btn secondary" onclick="showMode('ta')">Tamil</button>
+<button class="btn secondary" onclick="showMode('visual')">Visual Notes</button>
+<button class="btn secondary" onclick="speakLesson()">🔊 Listen</button>
+<button class="btn secondary" onclick="stopAudio()">⏹ Stop</button>
+</div>
+<div id="lessonContent" class="lesson-text"></div>
+<div id="visualStages" class="stages hidden"></div>
+
+<div class="card">
+<h3>Learning Check</h3>
+<p>After learning the lesson, mark it as completed to track your progress.</p>
+<button class="btn green" onclick="completeLesson()">✓ Mark Lesson Completed</button>
+</div>
+
+<div style="margin-top:25px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+<button class="btn secondary" onclick="previousLesson()">← Previous Lesson</button>
+<button class="btn" onclick="nextLesson()">Next Lesson →</button>
+</div>
+<button class="btn secondary" onclick="lessonsPage()">All Lessons</button>
+<button class="btn secondary" onclick="startQuiz()">Take 20 Question Quiz</button>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quizScreen" class="screen hidden">
+<div class="heading">
+<h2>📝 20 Question Quiz</h2>
+<p>Test your understanding of all 10 lessons.</p>
+</div>
+
+<div class="quiz-box">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
+<strong id="qNumber">Question 1/20</strong>
+<strong id="qScore">Score: 0</strong>
+</div>
+
+<div class="progress">
+<div class="progress-fill" id="quizBar"></div>
+</div>
+
+<h3 id="question" style="margin:20px 0"></h3>
+<div id="options"></div>
+<div id="feedback" style="margin:15px 0;font-weight:bold"></div>
+
+<button class="btn" onclick="submitAnswer()">Submit Answer</button>
+<button class="btn secondary" onclick="nextQuestion()">Next Question →</button>
+<button class="btn secondary" onclick="home()">Home</button>
+</div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progressScreen" class="screen hidden">
+<div class="heading">
+<h2>📊 My Learning Progress</h2>
+<p>Your lesson and quiz achievements.</p>
+</div>
+
+<div class="stats">
+<div class="stat"><strong id="pLessons">0/10</strong><p>Lessons Completed</p></div>
+<div class="stat"><strong id="pCorrect">0/20</strong><p>Quiz Correct</p></div>
+<div class="stat"><strong id="pAttempts">0/20</strong><p>Questions Answered</p></div>
+<div class="stat"><strong id="pAccuracy">0%</strong><p>Quiz Accuracy</p></div>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>Lesson Completion</h3>
+<div class="progress"><div class="progress-fill" id="lessonBar"></div></div>
+<p id="lessonProgressText"></p>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>Quiz Completion</h3>
+<div class="progress"><div class="progress-fill" id="answerBar"></div></div>
+<p id="quizProgressText"></p>
+</div>
+
+<div class="heading"><h2>Lesson Status</h2></div>
+<div class="grid" id="progressCards"></div>
+<button class="btn" onclick="startQuiz()">Continue Quiz</button>
+<button class="btn secondary" onclick="lessonsPage()">Continue Learning</button>
+</section>
+
+<!-- RESULTS -->
+<section id="resultScreen" class="screen hidden">
+<div class="card" style="text-align:center">
+<div class="icon">🏆</div>
+<h2>Quiz Completed!</h2>
+<h3 id="finalScore" style="margin:20px"></h3>
+<p id="finalMessage"></p>
+<div class="progress"><div class="progress-fill" id="finalBar"></div></div>
+<button class="btn" onclick="startQuiz()">Restart Quiz</button>
+<button class="btn secondary" onclick="progressPage()">View Progress</button>
+<button class="btn secondary" onclick="lessonsPage()">Explore Lessons</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+<h2>🌉 LessonBridge</h2>
+<p>One Lesson. Many Ways. Equal Learning.</p>
+<p>Supporting SDG 4 – Quality Education</p>
+<p>Inclusive Learning · Accessible Education · Equal Opportunity</p>
+</footer>
+
+<script>
+
+const lessons=[
+{
+title:"Water Cycle",icon:"🌧️",
+en:"The water cycle is the continuous movement of water on Earth. The Sun heats water in rivers, lakes and oceans. Water changes into vapour and rises. This is called evaporation. Water vapour cools and forms clouds. This is condensation. Water falls as rain. This is precipitation. Water collects in rivers, lakes and oceans. This is collection. The cycle repeats.",
+ta:"நீர் சுழற்சி என்பது பூமியில் நீர் தொடர்ந்து சுழன்று செல்லும் செயல்முறையாகும். சூரிய வெப்பத்தால் நீர் ஆவியாக மாறி மேலே செல்கிறது. இது ஆவியாதல் எனப்படும். நீராவி குளிர்ந்து மேகமாக மாறுகிறது. இது ஒடுக்கம் எனப்படும். மேகத்திலிருந்து மழை பெய்கிறது. இது மழைப்பொழிவு எனப்படும். நீர் மீண்டும் ஆறு, ஏரி மற்றும் கடலில் சேர்கிறது.",
+stages:[["☀️","Evaporation","The Sun heats water and changes it into vapour."],["☁️","Condensation","Water vapour cools and forms clouds."],["🌧️","Precipitation","Water falls from clouds as rain."],["🌊","Collection","Water gathers in rivers, lakes and oceans."]]
+},
+{
+title:"Photosynthesis",icon:"🌱",
+en:"Photosynthesis is the process by which plants make food. Plants use sunlight, water and carbon dioxide. Chlorophyll in leaves helps capture sunlight. Plants produce glucose and release oxygen. Photosynthesis is important for life on Earth.",
+ta:"ஒளிச்சேர்க்கை என்பது தாவரங்கள் உணவு தயாரிக்கும் செயல்முறையாகும். தாவரங்கள் சூரிய ஒளி, நீர் மற்றும் கார்பன் டை ஆக்சைடை பயன்படுத்துகின்றன. இலைகளில் உள்ள பச்சையம் சூரிய ஒளியைப் பிடிக்க உதவுகிறது. தாவரங்கள் உணவை தயாரித்து ஆக்சிஜனை வெளியிடுகின்றன.",
+stages:[["☀️","Sunlight","Provides energy."],["💧","Water","Absorbed through roots."],["🍃","Chlorophyll","Captures light in leaves."],["🌬️","Oxygen","Released into the air."]]
+},
+{
+title:"Solar System",icon:"🪐",
+en:"The Solar System contains the Sun and eight planets. Planets move around the Sun. Earth is the third planet. The Sun is a star that provides heat and light. Our Solar System also includes moons, asteroids and comets.",
+ta:"சூரிய குடும்பத்தில் சூரியன் மற்றும் எட்டு கோள்கள் உள்ளன. கோள்கள் சூரியனைச் சுற்றி வருகின்றன. பூமி மூன்றாவது கோளாகும். சூரியன் வெப்பத்தையும் ஒளியையும் வழங்கும் நட்சத்திரமாகும்.",
+stages:[["☀️","Sun","The central star."],["🪐","Planets","Eight planets orbit the Sun."],["🌍","Earth","Our home planet."],["🌙","Moons","Natural satellites of planets."]]
+},
+{
+title:"Human Body",icon:"🫀",
+en:"The human body has many systems. The heart pumps blood. The lungs help us breathe. The brain controls body activities. The digestive system breaks food into nutrients. Each organ works together to keep us healthy.",
+ta:"மனித உடலில் பல அமைப்புகள் உள்ளன. இதயம் இரத்தத்தை பம்ப் செய்கிறது. நுரையீரல் சுவாசிக்க உதவுகிறது. மூளை உடல் செயல்களை கட்டுப்படுத்துகிறது. செரிமான அமைப்பு உணவை சத்துகளாக மாற்றுகிறது.",
+stages:[["🫀","Heart","Pumps blood."],["🫁","Lungs","Help us breathe."],["🧠","Brain","Controls body functions."],["🥗","Digestion","Breaks food into nutrients."]]
+},
+{
+title:"States of Matter",icon:"🧊",
+en:"Matter exists in three common states: solid, liquid and gas. Solids have a fixed shape. Liquids flow and take the shape of their container. Gases spread out. Heating and cooling can change the state of matter.",
+ta:"பொருள் பொதுவாக திட, திரவ மற்றும் வாயு நிலைகளில் காணப்படுகிறது. திடப்பொருளுக்கு நிலையான வடிவம் உள்ளது. திரவம் பாத்திரத்தின் வடிவத்தை எடுத்துக்கொள்கிறது. வாயு பரவுகிறது. வெப்பம் மற்றும் குளிர்ச்சி பொருளின் நிலையை மாற்றுகின்றன.",
+stages:[["🧊","Solid","Fixed shape."],["💧","Liquid","Flows and takes container shape."],["☁️","Gas","Spreads out."],["🔥","Change","Heating and cooling change states."]]
+},
+{
+title:"Electricity",icon:"⚡",
+en:"Electricity is a form of energy. Electric current flows through a circuit. A battery provides electrical energy. Wires carry current. A switch controls the circuit. Electrical energy can power lights, fans and other devices.",
+ta:"மின்சாரம் என்பது ஒரு வகையான ஆற்றல். மின்சுற்றில் மின்னோட்டம் பாய்கிறது. பேட்டரி மின்சார ஆற்றலை வழங்குகிறது. கம்பிகள் மின்னோட்டத்தை கடத்துகின்றன. சுவிட்ச் மின்சுற்றை கட்டுப்படுத்துகிறது.",
+stages:[["🔋","Battery","Supplies electrical energy."],["🧵","Wire","Carries electric current."],["🔘","Switch","Opens or closes the circuit."],["💡","Bulb","Converts energy into light."]]
+},
+{
+title:"Environment",icon:"🌳",
+en:"The environment includes air, water, land, plants and animals. Pollution harms the environment. Recycling, planting trees and saving water help protect nature. Everyone can take small actions to care for the Earth.",
+ta:"சுற்றுச்சூழலில் காற்று, நீர், நிலம், தாவரங்கள் மற்றும் விலங்குகள் அடங்கும். மாசுபாடு சுற்றுச்சூழலை பாதிக்கிறது. மறுசுழற்சி, மரம் நடுதல் மற்றும் நீரை சேமித்தல் இயற்கையை பாதுகாக்க உதவுகின்றன.",
+stages:[["🌳","Trees","Support life and provide oxygen."],["💧","Water","Protect and save water."],["♻️","Recycling","Reuse materials."],["🌍","Earth","Protect our planet."]]
+},
+{
+title:"Force and Motion",icon:"🏃",
+en:"A force is a push or pull. Force can change the movement, direction or shape of an object. Motion describes the movement of an object. Gravity pulls objects towards Earth. Friction can slow moving objects.",
+ta:"விசை என்பது தள்ளுதல் அல்லது இழுத்தல் ஆகும். விசை ஒரு பொருளின் இயக்கம், திசை அல்லது வடிவத்தை மாற்றலாம். இயக்கம் என்பது பொருள் நகர்வதைக் குறிக்கிறது. ஈர்ப்பு விசை பொருட்களை பூமியை நோக்கி இழுக்கிறது. உராய்வு இயக்கத்தை குறைக்கலாம்.",
+stages:[["➡️","Force","A push or pull."],["🏃","Motion","Movement of an object."],["🌍","Gravity","Pulls objects towards Earth."],["🛞","Friction","Can slow down movement."]]
+},
+{
+title:"Parts of a Plant",icon:"🌻",
+en:"Plants have roots, stems, leaves and flowers. Roots absorb water. Stems support the plant and transport water. Leaves make food through photosynthesis. Flowers help many plants reproduce.",
+ta:"தாவரங்களில் வேர், தண்டு, இலை மற்றும் பூ உள்ளன. வேர்கள் நீரை உறிஞ்சுகின்றன. தண்டு தாவரத்தை தாங்கி நீரை கடத்துகிறது. இலைகள் ஒளிச்சேர்க்கை மூலம் உணவு தயாரிக்கின்றன. பூக்கள் இனப்பெருக்கத்திற்கு உதவுகின்றன.",
+stages:[["🌱","Roots","Absorb water."],["🌿","Stem","Supports and transports."],["🍃","Leaves","Make food."],["🌻","Flower","Helps reproduction."]]
+},
+{
+title:"Food Chain",icon:"🐛",
+en:"A food chain shows how energy moves between organisms. Plants are producers. Herbivores eat plants. Carnivores eat other animals. Decomposers break down dead organisms. Every organism plays a role in an ecosystem.",
+ta:"உணவுச் சங்கிலி உயிரினங்களுக்கு இடையே ஆற்றல் எவ்வாறு நகர்கிறது என்பதை காட்டுகிறது. தாவரங்கள் உற்பத்தியாளர்கள். தாவர உண்ணிகள் தாவரங்களை உண்கின்றன. மாமிச உண்ணிகள் மற்ற விலங்குகளை உண்கின்றன. சிதைப்பான்கள் இறந்த உயிரினங்களை சிதைக்கின்றன.",
+stages:[["🌿","Producer","Plants make food."],["🐛","Herbivore","Eats plants."],["🐸","Carnivore","Eats other animals."],["🍄","Decomposer","Breaks down dead matter."]]
+}
+];
+
+const quiz=[
+{q:"What causes water to evaporate?",o:["Moonlight","Heat from the Sun","Wind only"],a:1},
+{q:"What is condensation?",o:["Water changing into ice","Water vapour cooling to form clouds","Water flowing in rivers"],a:1},
+{q:"What is precipitation?",o:["Rain falling from clouds","Water heating up","Clouds forming"],a:0},
+{q:"Where does collected water go?",o:["Only into clouds","Into rivers, lakes and oceans","Into space"],a:1},
+{q:"What is photosynthesis?",o:["Plants making food","Animals sleeping","Water freezing"],a:0},
+{q:"What do plants need for photosynthesis?",o:["Plastic and sand","Sunlight, water and carbon dioxide","Only soil"],a:1},
+{q:"What is chlorophyll?",o:["A root","A green pigment in plants","A type of animal"],a:1},
+{q:"How many planets are in our Solar System?",o:["Seven","Eight","Nine"],a:1},
+{q:"Which planet is our home?",o:["Mars","Venus","Earth"],a:2},
+{q:"What is the Sun?",o:["A planet","A star","A moon"],a:1},
+{q:"Which organ pumps blood?",o:["Heart","Lungs","Brain"],a:0},
+{q:"Which organ helps us breathe?",o:["Stomach","Lungs","Kidney"],a:1},
+{q:"Which organ controls many body activities?",o:["Brain","Foot","Hair"],a:0},
+{q:"What are the three common states of matter?",o:["Hot, cold, warm","Solid, liquid, gas","Metal, wood, paper"],a:1},
+{q:"Which state has a fixed shape?",o:["Gas","Liquid","Solid"],a:2},
+{q:"What provides electrical energy in a simple circuit?",o:["Battery","Paper","Water bottle"],a:0},
+{q:"What does a switch do in a circuit?",o:["Controls the circuit","Creates clouds","Absorbs water"],a:0},
+{q:"Which action helps protect the environment?",o:["Throwing waste in rivers","Recycling","Cutting all trees"],a:1},
+{q:"What is a force?",o:["A push or pull","A type of plant","A planet"],a:0},
+{q:"What is a producer in a food chain?",o:["A plant","A tiger","A decomposer"],a:0}
+];
+
+let currentLessonIndex=0;
+let qIndex=0;
+let quizScore=0;
+let answeredCount=0;
+let alreadyAnswered=false;
+let completedLessons=new Set();
+let savedAnswers={};
+
+function hideAll(){
+["homeScreen","lessonListScreen","lessonScreen","quizScreen","progressScreen","resultScreen"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+document.getElementById("hero").classList.add("hidden");
+}
+
+function home(){
+hideAll();
+document.getElementById("hero").classList.remove("hidden");
+document.getElementById("homeScreen").classList.remove("hidden");
+updateHome();
+}
+
+function lessonsPage(){
+hideAll();
+document.getElementById("lessonListScreen").classList.remove("hidden");
+renderLessonCards();
+}
+
+function renderLessonCards(){
+document.getElementById("lessonCards").innerHTML=lessons.map((l,i)=>
+`<div class="card lesson-card" onclick="openLesson(${i})">
+<div class="icon">${l.icon}</div>
+<h3>${i+1}. ${l.title}</h3>
+<p>${completedLessons.has(i)?"✅ Completed":"📘 Ready to learn"}</p>
+<button class="btn">Open Lesson →</button>
+</div>`).join("");
+}
+
+function renderHomeCards(){
+document.getElementById("homeLessonCards").innerHTML=lessons.slice(1,5).map((l,i)=>
+`<div class="card lesson-card" onclick="openLesson(${i+1})">
+<div class="icon">${l.icon}</div>
+<h3>${l.title}</h3>
+<button class="btn">Open Lesson</button>
+</div>`).join("");
+}
+
+function openLesson(i){
+currentLessonIndex=i;
+hideAll();
+document.getElementById("lessonScreen").classList.remove("hidden");
+renderLesson();
+}
+
+function renderLesson(){
+let l=lessons[currentLessonIndex];
+document.getElementById("lessonHeader").innerHTML=
+`<p style="color:#4f61dd;font-weight:bold">LESSON ${currentLessonIndex+1} OF 10</p>
+<div class="icon">${l.icon}</div>
+<h2>${l.title}</h2>
+<p style="color:#66748a">${completedLessons.has(currentLessonIndex)?"✅ Lesson completed":"Explore the lesson in your preferred format."}</p>`;
+showMode("en");
+renderStages();
+}
+
+function renderContentPoints(text){
+let points=text.match(/[^.!?।]+[.!?।]?/g)||[text];
+points=points.map(point=>point.trim()).filter(point=>point.length>0);
+return `<ul class="lesson-points">${points.map(point=>`<li>${point}</li>`).join("")}</ul>`;
+}
+
+function showMode(mode){
+stopAudio();
+let l=lessons[currentLessonIndex];
+let content=document.getElementById("lessonContent");
+let stages=document.getElementById("visualStages");
+content.classList.remove("hidden");
+stages.classList.add("hidden");
+if(mode==="en"){
+content.innerHTML=renderContentPoints(l.en);
+}else if(mode==="ta"){
+content.innerHTML=renderContentPoints(l.ta);
+}else{
+content.classList.add("hidden");
+stages.classList.remove("hidden");
+}
+}
+
+function renderStages(){
+document.getElementById("visualStages").innerHTML=lessons[currentLessonIndex].stages.map(s=>
+`<div class="stage"><div class="icon">${s[0]}</div><h3>${s[1]}</h3><p>${s[2]}</p></div>`).join("");
+}
+
+function speakLesson(){
+let l=lessons[currentLessonIndex];
+let text=document.getElementById("lessonContent").innerText;
+if(document.getElementById("lessonContent").classList.contains("hidden"))text=l.en;
+let utterance=new SpeechSynthesisUtterance(text);
+utterance.lang=text.includes("நீர்")||text.includes("தாவர")||text.includes("பொருள்")?"ta-IN":"en-US";
+utterance.rate=.9;
+stopAudio();
+speechSynthesis.speak(utterance);
+}
+
+function stopAudio(){speechSynthesis.cancel()}
+
+function completeLesson(){
+completedLessons.add(currentLessonIndex);
+renderLesson();
+updateHome();
+alert("Lesson completed! Your progress has been updated.");
+}
+
+function nextLesson(){
+if(currentLessonIndex<lessons.length-1){
+openLesson(currentLessonIndex+1);
+}else{
+alert("You have reached the last lesson! Explore the quiz.");
+startQuiz();
+}
+}
+
+function previousLesson(){
+if(currentLessonIndex>0)openLesson(currentLessonIndex-1);
+else lessonsPage();
+}
+
+function startQuiz(){
+hideAll();
+document.getElementById("quizScreen").classList.remove("hidden");
+qIndex=0;
+renderQuestion();
+}
+
+function renderQuestion(){
+alreadyAnswered=!!savedAnswers[qIndex];
+document.getElementById("qNumber").innerText="Question "+(qIndex+1)+" / 20";
+document.getElementById("qScore").innerText="Score: "+quizScore;
+document.getElementById("question").innerText=quiz[qIndex].q;
+document.getElementById("quizBar").style.width=((qIndex)/20*100)+"%";
+document.getElementById("feedback").innerText="";
+document.getElementById("options").innerHTML=quiz[qIndex].o.map((opt,i)=>
+`<label class="option"><input type="radio" name="answer" value="${i}" ${savedAnswers[qIndex]?.selected===i?"checked":""} ${alreadyAnswered?"disabled":""}>${opt}</label>`).join("");
+if(alreadyAnswered){
+let old=savedAnswers[qIndex];
+document.getElementById("feedback").innerText=old.correct?"🎉 Correct!":"❌ Incorrect. Correct answer: "+quiz[qIndex].o[quiz[qIndex].a];
+}
+}
+
+function submitAnswer(){
+if(alreadyAnswered){
+document.getElementById("feedback").innerText="You have already answered this question. Click Next Question.";
+return;
+}
+let selected=document.querySelector('input[name="answer"]:checked');
+if(!selected){
+document.getElementById("feedback").innerText="Please select an answer.";
+return;
+}
+let correct=Number(selected.value)===quiz[qIndex].a;
+savedAnswers[qIndex]={selected:Number(selected.value),correct:correct};
+answeredCount=Object.keys(savedAnswers).length;
+if(correct)quizScore++;
+alreadyAnswered=true;
+document.getElementById("feedback").innerText=correct?"🎉 Correct! Well done!":"❌ Incorrect. Correct answer: "+quiz[qIndex].o[quiz[qIndex].a];
+document.getElementById("feedback").style.color=correct?"green":"red";
+document.getElementById("qScore").innerText="Score: "+quizScore;
+updateHome();
+}
+
+function nextQuestion(){
+if(!alreadyAnswered){
+document.getElementById("feedback").innerText="Please submit your answer first.";
+return;
+}
+if(qIndex<19){
+qIndex++;
+renderQuestion();
+}else{
+showResults();
+}
+}
+
+function showResults(){
+hideAll();
+document.getElementById("resultScreen").classList.remove("hidden");
+document.getElementById("finalScore").innerText="Your Score: "+quizScore+" / 20";
+let percent=Math.round(quizScore/20*100);
+document.getElementById("finalBar").style.width=percent+"%";
+document.getElementById("finalMessage").innerText=percent>=80?"Excellent! Great learning!":percent>=50?"Good job! Keep practicing!":"Keep learning! You can try again.";
+updateHome();
+}
+
+function progressPage(){
+hideAll();
+document.getElementById("progressScreen").classList.remove("hidden");
+let done=completedLessons.size;
+let totalAnswered=Object.keys(savedAnswers).length;
+let accuracy=totalAnswered?Math.round(quizScore/totalAnswered*100):0;
+document.getElementById("pLessons").innerText=done+"/10";
+document.getElementById("pCorrect").innerText=quizScore+"/20";
+document.getElementById("pAttempts").innerText=totalAnswered+"/20";
+document.getElementById("pAccuracy").innerText=accuracy+"%";
+document.getElementById("lessonBar").style.width=(done/10*100)+"%";
+document.getElementById("answerBar").style.width=(totalAnswered/20*100)+"%";
+document.getElementById("lessonProgressText").innerText=done+" out of 10 lessons completed.";
+document.getElementById("quizProgressText").innerText=totalAnswered+" out of 20 questions answered.";
+document.getElementById("progressCards").innerHTML=lessons.map((l,i)=>
+`<div class="card"><div class="icon">${l.icon}</div><h3>${i+1}. ${l.title}</h3><p>${completedLessons.has(i?"":"")||completedLessons.has(i)?"✅ Completed":"📘 Not completed"}</p><button class="btn" onclick="openLesson(${i})">Open</button></div>`).join("");
+}
+
+function updateHome(){
+document.getElementById("homeLessons").innerText=completedLessons.size+"/10";
+document.getElementById("homeScore").innerText=quizScore+"/20";
+document.getElementById("homePercent").innerText=Math.round(Object.keys(savedAnswers).length/20*100)+"%";
+}
+
+renderHomeCards();
+updateHome();
+home();
+
+</script>
+</body>
+</html>
